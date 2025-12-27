@@ -137,10 +137,27 @@ const TrendChart = ({ currentProgress }) => {
 const LoginScreen = ({ onLogin, allUsers }) => {
     const [u, setU] = useState('');
     const [p, setP] = useState('');
+    const [error, setError] = useState('');
+
+    const attemptLogin = () => {
+        if (!u || !p) {
+            setError('لطفاً نام کاربری و رمز عبور را وارد کنید.');
+            return;
+        }
+
+        // Pre-check to avoid alert in parent
+        const foundUser = allUsers.find(usr => usr.username === u && usr.password === p);
+        if (foundUser) {
+            setError('');
+            onLogin(u, p);
+        } else {
+            setError('نام کاربری یا رمز عبور اشتباه است.');
+        }
+    };
 
     const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
-            onLogin(u, p);
+            attemptLogin();
         }
     };
 
@@ -150,22 +167,45 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                 <div className="w-16 h-16 bg-blue-600 rounded-xl mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">P</div>
                 <h1 className="text-xl font-bold text-slate-800 mb-1">پایا سازه پاسارگاد</h1>
                 <p className="text-sm text-slate-500 mb-6">سامانه مدیریت اهداف استراتژیک (OKR)</p>
-                <input
-                    className="w-full border p-3 rounded-lg mb-3 text-sm"
-                    placeholder="نام کاربری"
-                    value={u}
-                    onChange={e=>setU(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                />
-                <input
-                    className="w-full border p-3 rounded-lg mb-6 text-sm"
-                    type="password"
-                    placeholder="رمز عبور"
-                    value={p}
-                    onChange={e=>setP(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                />
-                <button onClick={() => onLogin(u,p)} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
+
+                <div className="text-right mb-3">
+                    <label htmlFor="username" className="block text-xs font-bold text-slate-700 mb-1">نام کاربری</label>
+                    <input
+                        id="username"
+                        className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        placeholder="نام کاربری خود را وارد کنید"
+                        value={u}
+                        onChange={e=>{setU(e.target.value); setError('');}}
+                        onKeyDown={handleKeyDown}
+                    />
+                </div>
+
+                <div className="text-right mb-6">
+                    <label htmlFor="password" className="block text-xs font-bold text-slate-700 mb-1">رمز عبور</label>
+                    <input
+                        id="password"
+                        type="password"
+                        className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        placeholder="رمز عبور خود را وارد کنید"
+                        value={p}
+                        onChange={e=>{setP(e.target.value); setError('');}}
+                        onKeyDown={handleKeyDown}
+                    />
+                </div>
+
+                {error && (
+                    <div className="bg-red-50 text-red-600 text-xs p-3 rounded-lg mb-4 text-right border border-red-100 flex items-center gap-2">
+                        <span>⚠️</span>
+                        {error}
+                    </div>
+                )}
+
+                <button
+                    onClick={attemptLogin}
+                    className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition focus:ring-2 focus:ring-offset-2 focus:ring-blue-600"
+                >
+                    ورود به سامانه
+                </button>
                 <div className="mt-4 text-xs text-slate-400 bg-slate-50 p-2 rounded text-right">
                     <p><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
                     <p>مدیرعامل: <code>memarian</code></p>
