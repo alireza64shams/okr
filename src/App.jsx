@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 
 // --- API Configuration ---
-const apiKey = "AIzaSyBlIjA4xqASzS8rMUQ5omczuiyYxXGe8FU";
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
 // --- 1. Initial Data ---
 
