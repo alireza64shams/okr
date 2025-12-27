@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 
 // --- API Configuration ---
 const apiKey = "AIzaSyBlIjA4xqASzS8rMUQ5omczuiyYxXGe8FU";
@@ -75,7 +75,7 @@ const getAutoCycleId = () => {
         if ([2, 3, 4, 5].includes(pMonth)) return 'c2';
         if ([6, 7, 8, 9].includes(pMonth)) return 'c3';
         return 'c1';
-    } catch (e) {
+    } catch {
         return 'c1';
     }
 };
@@ -134,7 +134,7 @@ const TrendChart = ({ currentProgress }) => {
     );
 };
 
-const LoginScreen = ({ onLogin, allUsers }) => {
+const LoginScreen = ({ onLogin }) => {
     const [u, setU] = useState('');
     const [p, setP] = useState('');
 
@@ -434,18 +434,17 @@ const AgreementsPanel = ({ user, okrs, setOkrs, allDepartments, onNotify }) => {
 };
 
 const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, allDepartments, allUsers }) => {
-    if (!isOpen || !currentOkr) return null;
-
     const [aiDraftPrompt, setAiDraftPrompt] = useState('');
     const [isAiLoading, setIsAiLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('form'); // form, history
     const [expandedKrIndex, setExpandedKrIndex] = useState(null);
 
+    if (!isOpen || !currentOkr) return null;
+
     const deptName = allDepartments.find(d => d.id === currentOkr.deptId)?.name || 'نامشخص';
     const isLocked = currentOkr.status === 'Approved'; // Lock editing if approved
 
     const updateField = (field, val) => setCurrentOkr(prev => ({ ...prev, [field]: val }));
-    const updateFact = (key) => setCurrentOkr(prev => ({ ...prev, facts: { ...prev.facts, [key]: !prev.facts[key] } }));
 
     const updateKr = (idx, field, val) => {
         const newKrs = [...currentOkr.krs];
@@ -522,7 +521,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                     }));
                 }
 
-            } catch(e) { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
+            } catch { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
         }
         setIsAiLoading(false);
     };
@@ -817,13 +816,25 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
 // --- Main App Component ---
 
 export default function App() {
-    const [allUsers, setAllUsers] = useState(initialUsers);
-    const [allDepartments, setAllDepartments] = useState(initialDepartments);
+    const [allUsers, setAllUsers] = useState(() => {
+        const saved = localStorage.getItem('psp_users');
+        return saved ? JSON.parse(saved) : initialUsers;
+    });
+    const [allDepartments, setAllDepartments] = useState(() => {
+        const saved = localStorage.getItem('psp_depts');
+        return saved ? JSON.parse(saved) : initialDepartments;
+    });
     const [user, setUser] = useState(null);
     const [view, setView] = useState('login');
     const [selectedDeptId, setSelectedDeptId] = useState(null);
-    const [okrs, setOkrs] = useState([]);
-    const [notifications, setNotifications] = useState([]);
+    const [okrs, setOkrs] = useState(() => {
+        const saved = localStorage.getItem('psp_okrs_v6');
+        return saved ? JSON.parse(saved) : [];
+    });
+    const [notifications, setNotifications] = useState(() => {
+        const saved = localStorage.getItem('psp_notifs');
+        return saved ? JSON.parse(saved) : [];
+    });
 
     // UI States
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -836,19 +847,6 @@ export default function App() {
         link.href = "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css";
         link.rel = "stylesheet";
         document.head.appendChild(link);
-
-        const savedOkrs = localStorage.getItem('psp_okrs_v6');
-        if (savedOkrs) setOkrs(JSON.parse(savedOkrs));
-
-        const savedNotifs = localStorage.getItem('psp_notifs');
-        if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
-
-        const savedUsers = localStorage.getItem('psp_users');
-        if (savedUsers) setAllUsers(JSON.parse(savedUsers));
-
-        const savedDepts = localStorage.getItem('psp_depts');
-        if (savedDepts) setAllDepartments(JSON.parse(savedDepts));
-
         return () => { document.head.removeChild(link); }
     }, []);
 
@@ -926,21 +924,27 @@ export default function App() {
 
     // --- Main Layout ---
 
+    const accessibleDepartments = useMemo(() => {
+        if (!user) return [];
+        return (user.role === 'strategy_admin' || user.role === 'ceo')
+            ? allDepartments
+            : allDepartments.filter(d => d.id === user.deptId);
+    }, [user, allDepartments]);
+
+    const myNotifs = useMemo(() => {
+        if (!user) return [];
+        return notifications.filter(n => {
+            if (n.toRole === user.role) {
+                if (user.deptId === 0) return true;
+                if (n.toDeptId === user.deptId) return true;
+            }
+            return false;
+        });
+    }, [notifications, user]);
+
+    const totalProgress = useMemo(() => okrs.length ? Math.round(okrs.reduce((a, b) => a + (b.krs.reduce((x, y) => x + (y.current/y.target)*100, 0)/(b.krs.length||1)), 0) / okrs.length) : 0, [okrs]);
+
     if (view === 'login' || !user) return <LoginScreen onLogin={handleLogin} allUsers={allUsers} />;
-
-    const accessibleDepartments = (user.role === 'strategy_admin' || user.role === 'ceo')
-        ? allDepartments
-        : allDepartments.filter(d => d.id === user.deptId);
-
-    const myNotifs = notifications.filter(n => {
-        if (n.toRole === user.role) {
-            if (user.deptId === 0) return true;
-            if (n.toDeptId === user.deptId) return true;
-        }
-        return false;
-    });
-
-    const totalProgress = okrs.length ? Math.round(okrs.reduce((a, b) => a + (b.krs.reduce((x, y) => x + (y.current/y.target)*100, 0)/(b.krs.length||1)), 0) / okrs.length) : 0;
 
     return (
         <div className="min-h-screen flex flex-col md:flex-row font-[Vazirmatn] bg-slate-50" dir="rtl">
