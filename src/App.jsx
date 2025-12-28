@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // --- API Configuration ---
 const apiKey = "AIzaSyBlIjA4xqASzS8rMUQ5omczuiyYxXGe8FU";
@@ -75,7 +75,7 @@ const getAutoCycleId = () => {
         if ([2, 3, 4, 5].includes(pMonth)) return 'c2';
         if ([6, 7, 8, 9].includes(pMonth)) return 'c3';
         return 'c1';
-    } catch (e) {
+    } catch {
         return 'c1';
     }
 };
@@ -134,9 +134,10 @@ const TrendChart = ({ currentProgress }) => {
     );
 };
 
-const LoginScreen = ({ onLogin, allUsers }) => {
+const LoginScreen = ({ onLogin }) => {
     const [u, setU] = useState('');
     const [p, setP] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
 
     const handleKeyDown = (e) => {
         if (e.key === 'Enter') {
@@ -151,20 +152,37 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                 <h1 className="text-xl font-bold text-slate-800 mb-1">پایا سازه پاسارگاد</h1>
                 <p className="text-sm text-slate-500 mb-6">سامانه مدیریت اهداف استراتژیک (OKR)</p>
                 <input
-                    className="w-full border p-3 rounded-lg mb-3 text-sm"
+                    className="w-full border p-3 rounded-lg mb-3 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
                     placeholder="نام کاربری"
+                    aria-label="نام کاربری"
                     value={u}
                     onChange={e=>setU(e.target.value)}
                     onKeyDown={handleKeyDown}
                 />
-                <input
-                    className="w-full border p-3 rounded-lg mb-6 text-sm"
-                    type="password"
-                    placeholder="رمز عبور"
-                    value={p}
-                    onChange={e=>setP(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                />
+                <div className="relative mb-6">
+                    <input
+                        className="w-full border p-3 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        type={showPassword ? "text" : "password"}
+                        placeholder="رمز عبور"
+                        aria-label="رمز عبور"
+                        value={p}
+                        onChange={e=>setP(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 text-lg"
+                        aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
+                        title={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
+                    >
+                        {showPassword ? (
+                            <span aria-hidden="true">👁️</span>
+                        ) : (
+                            <span aria-hidden="true" className="opacity-50">👁️</span>
+                        )}
+                    </button>
+                </div>
                 <button onClick={() => onLogin(u,p)} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
                 <div className="mt-4 text-xs text-slate-400 bg-slate-50 p-2 rounded text-right">
                     <p><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
@@ -434,18 +452,18 @@ const AgreementsPanel = ({ user, okrs, setOkrs, allDepartments, onNotify }) => {
 };
 
 const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, allDepartments, allUsers }) => {
-    if (!isOpen || !currentOkr) return null;
-
     const [aiDraftPrompt, setAiDraftPrompt] = useState('');
     const [isAiLoading, setIsAiLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('form'); // form, history
     const [expandedKrIndex, setExpandedKrIndex] = useState(null);
 
+    if (!isOpen || !currentOkr) return null;
+
     const deptName = allDepartments.find(d => d.id === currentOkr.deptId)?.name || 'نامشخص';
     const isLocked = currentOkr.status === 'Approved'; // Lock editing if approved
 
     const updateField = (field, val) => setCurrentOkr(prev => ({ ...prev, [field]: val }));
-    const updateFact = (key) => setCurrentOkr(prev => ({ ...prev, facts: { ...prev.facts, [key]: !prev.facts[key] } }));
+    // const updateFact = (key) => setCurrentOkr(prev => ({ ...prev, facts: { ...prev.facts, [key]: !prev.facts[key] } }));
 
     const updateKr = (idx, field, val) => {
         const newKrs = [...currentOkr.krs];
@@ -522,7 +540,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                     }));
                 }
 
-            } catch(e) { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
+            } catch { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
         }
         setIsAiLoading(false);
     };
@@ -837,19 +855,24 @@ export default function App() {
         link.rel = "stylesheet";
         document.head.appendChild(link);
 
-        const savedOkrs = localStorage.getItem('psp_okrs_v6');
-        if (savedOkrs) setOkrs(JSON.parse(savedOkrs));
-
-        const savedNotifs = localStorage.getItem('psp_notifs');
-        if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
-
-        const savedUsers = localStorage.getItem('psp_users');
-        if (savedUsers) setAllUsers(JSON.parse(savedUsers));
-
-        const savedDepts = localStorage.getItem('psp_depts');
-        if (savedDepts) setAllDepartments(JSON.parse(savedDepts));
-
         return () => { document.head.removeChild(link); }
+    }, []);
+
+    useEffect(() => {
+        const loadData = () => {
+            const savedOkrs = localStorage.getItem('psp_okrs_v6');
+            if (savedOkrs) setOkrs(JSON.parse(savedOkrs));
+
+            const savedNotifs = localStorage.getItem('psp_notifs');
+            if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
+
+            const savedUsers = localStorage.getItem('psp_users');
+            if (savedUsers) setAllUsers(JSON.parse(savedUsers));
+
+            const savedDepts = localStorage.getItem('psp_depts');
+            if (savedDepts) setAllDepartments(JSON.parse(savedDepts));
+        };
+        loadData();
     }, []);
 
     // Persistence
