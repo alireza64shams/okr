@@ -1,0 +1,3 @@
+## 2026-01-03 - [Micro-UX: Accessible Inputs & Icon Buttons]
+**Learning:** Icon-only buttons (like `&times;`) and inputs relying solely on placeholders are common in rapid prototypes but fail basic accessibility checks. Adding `aria-label` is a zero-visual-impact way to fix this, but verifying it requires inspecting the accessibility tree (or using tools like Playwright's `get_by_role('button', name='...')`).
+**Action:** When auditing legacy components, prioritize adding `aria-label` to all icon-only buttons and inputs lacking visible labels. Verify with `get_by_role` to ensure the accessible name is correctly computed.
