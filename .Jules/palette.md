@@ -1,0 +1,3 @@
+## 2024-05-23 - Accessibility First: Icon Buttons & Charts
+**Learning:** Adding `aria-label` to icon-only buttons is a critical low-hanging fruit for accessibility, but custom chart components built with `div`s need explicit `role="progressbar"` and ARIA range attributes to be meaningful to screen readers.
+**Action:** When auditing React apps, immediately check for conditional hook execution (Rules of Hooks violation) in modals and fix them by moving early returns after hook declarations. Also, prefer lazy state initialization (`useState(() => JSON.parse(...))`) over `useEffect` for loading local storage data to improve performance and avoid sync state updates in effects.
