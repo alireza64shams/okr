@@ -1,0 +1,3 @@
+## 2024-01-20 - Icon-Only Button Accessibility & React Stability
+**Learning:** The application relies heavily on emojis and icon-only buttons (like `x` for close/delete) without accessible names, making them invisible to screen readers. Also, conditional rendering of modals with hooks inside them (`if (!isOpen) return null`) causes critical React crashes ("Rules of Hooks"), which can be mistaken for simple UI bugs.
+**Action:** Always check for `aria-label` on emoji/icon buttons. When editing components for UX, verify React hook ordering stability first, as unstable components make UX improvements risky.
