@@ -1,0 +1,3 @@
+## 2024-05-23 - Accessibility Patterns in Icon-Only Buttons
+**Learning:** This application heavily relies on icon-only buttons (e.g., "x" for close/delete, "bell" for notifications) and placeholder-only inputs without corresponding `aria-label` attributes. This creates significant barriers for screen reader users. Adding `aria-label` with descriptive Persian text (e.g., "بستن", "حذف نتیجه کلیدی") is a critical pattern for this codebase to ensure accessibility compliance without altering the visual design.
+**Action:** When modifying or adding interactive elements, always verify if visible text is present. If not, explicitly add an `aria-label` attribute in Persian describing the action.
