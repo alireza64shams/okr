@@ -629,7 +629,14 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                 <button onClick={()=>setActiveTab('form')} className={`text-sm font-bold pb-1 ${activeTab==='form' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>مشخصات هدف</button>
                                 {currentOkr.id && <button onClick={()=>setActiveTab('history')} className={`text-sm font-bold pb-1 ${activeTab==='history' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>تاریخچه</button>}
                             </div>
-                            <button onClick={onClose} className="text-slate-400 hover:text-red-500 text-2xl">&times;</button>
+                            <button
+                                onClick={onClose}
+                                className="text-slate-400 hover:text-red-500 text-2xl rounded focus:ring-2 focus:ring-offset-2 focus:outline-none"
+                                aria-label="بستن پنجره"
+                                title="بستن"
+                            >
+                                &times;
+                            </button>
                         </div>
                     </div>
 
@@ -692,7 +699,16 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                             <div className="flex gap-2 items-center mb-2">
                                                 <input disabled={isLocked} className={`flex-1 border rounded p-2 text-sm focus:border-blue-500 outline-none ${isLocked ? 'bg-gray-100 text-gray-500' : ''}`} placeholder="عنوان دستاورد" value={kr.title} onChange={e=>updateKr(idx, 'title', e.target.value)} />
                                                 <button onClick={()=>setExpandedKrIndex(expandedKrIndex === idx ? null : idx)} className="text-blue-500 text-xs underline">{expandedKrIndex === idx ? 'بستن' : 'جزئیات'}</button>
-                                                {!isLocked && <button onClick={()=>{const n=[...currentOkr.krs]; n.splice(idx,1); updateField('krs',n)}} className="text-red-400 hover:text-red-600">&times;</button>}
+                                                {!isLocked && (
+                                                    <button
+                                                        onClick={()=>{const n=[...currentOkr.krs]; n.splice(idx,1); updateField('krs',n)}}
+                                                        className="text-red-400 hover:text-red-600 rounded focus:ring-2 focus:ring-offset-2 focus:outline-none px-1"
+                                                        aria-label="حذف نتیجه کلیدی"
+                                                        title="حذف"
+                                                    >
+                                                        &times;
+                                                    </button>
+                                                )}
                                             </div>
 
                                             <div className="flex gap-2 items-center mb-2">
@@ -740,7 +756,16 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                                     </div>
                                                     <input disabled={isLocked} className={`w-full border rounded p-1 text-xs ${isLocked ? 'bg-gray-100' : ''}`} placeholder="شرح دقیق نیاز از واحد مقصد..." value={dep.description} onChange={e=>updateDependency(idx, 'description', e.target.value)} />
                                                 </div>
-                                                {!isLocked && <button onClick={()=>removeDependency(idx)} className="text-red-400 mt-1">&times;</button>}
+                                                {!isLocked && (
+                                                    <button
+                                                        onClick={()=>removeDependency(idx)}
+                                                        className="text-red-400 mt-1 rounded focus:ring-2 focus:ring-offset-2 focus:outline-none px-1"
+                                                        aria-label="حذف وابستگی"
+                                                        title="حذف"
+                                                    >
+                                                        &times;
+                                                    </button>
+                                                )}
                                             </div>
                                         ))}
                                     </div>
