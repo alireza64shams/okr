@@ -1,0 +1,3 @@
+## 2024-05-22 - Accessibility & Linting Polish
+**Learning:** Hardcoded icon-only buttons are a common accessibility anti-pattern in early-stage React apps. While adding ARIA labels is trivial, the presence of React Rules of Hooks violations (conditional returns before hooks) in the same components indicates a deeper issue where UI logic and accessibility were second to functionality.
+**Action:** When auditing for a11y, always check component structure (hooks rules) first, as fixing structural issues (like conditional rendering in parent vs child) is often a prerequisite for stable UI where a11y attributes can be reliably tested.
