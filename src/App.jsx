@@ -153,6 +153,7 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                 <input
                     className="w-full border p-3 rounded-lg mb-3 text-sm"
                     placeholder="نام کاربری"
+                    aria-label="نام کاربری"
                     value={u}
                     onChange={e=>setU(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -161,6 +162,7 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                     className="w-full border p-3 rounded-lg mb-6 text-sm"
                     type="password"
                     placeholder="رمز عبور"
+                    aria-label="رمز عبور"
                     value={p}
                     onChange={e=>setP(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -629,7 +631,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                 <button onClick={()=>setActiveTab('form')} className={`text-sm font-bold pb-1 ${activeTab==='form' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>مشخصات هدف</button>
                                 {currentOkr.id && <button onClick={()=>setActiveTab('history')} className={`text-sm font-bold pb-1 ${activeTab==='history' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>تاریخچه</button>}
                             </div>
-                            <button onClick={onClose} className="text-slate-400 hover:text-red-500 text-2xl">&times;</button>
+                            <button onClick={onClose} className="text-slate-400 hover:text-red-500 text-2xl" aria-label="بستن" title="بستن">&times;</button>
                         </div>
                     </div>
 
@@ -1001,7 +1003,7 @@ export default function App() {
                 <div className="flex justify-between items-center mb-6">
                     <div className="text-sm text-slate-400">امروز: {getTimestamp()}</div>
                     <div className="relative">
-                        <button onClick={() => setShowNotifPanel(!showNotifPanel)} className="p-2 bg-white rounded-full shadow-sm hover:shadow text-slate-600 relative">
+                        <button onClick={() => setShowNotifPanel(!showNotifPanel)} className="p-2 bg-white rounded-full shadow-sm hover:shadow text-slate-600 relative" aria-label="اعلان‌ها" title="اعلان‌ها">
                             🔔
                             {myNotifs.filter(n=>!n.read).length > 0 && <span className="absolute top-0 left-0 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full animate-pulse">{myNotifs.filter(n=>!n.read).length}</span>}
                         </button>
