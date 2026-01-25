@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // --- API Configuration ---
 const apiKey = "AIzaSyBlIjA4xqASzS8rMUQ5omczuiyYxXGe8FU";
@@ -75,7 +75,7 @@ const getAutoCycleId = () => {
         if ([2, 3, 4, 5].includes(pMonth)) return 'c2';
         if ([6, 7, 8, 9].includes(pMonth)) return 'c3';
         return 'c1';
-    } catch (e) {
+    } catch {
         return 'c1';
     }
 };
@@ -144,6 +144,12 @@ const LoginScreen = ({ onLogin, allUsers }) => {
         }
     };
 
+    const exampleUsers = [
+        allUsers.find(u => u.role === 'ceo'),
+        allUsers.find(u => u.role === 'strategy_admin'),
+        allUsers.find(u => u.role === 'dept_manager')
+    ].filter(Boolean);
+
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900 font-[Vazirmatn]" dir="rtl">
             <div className="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
@@ -153,6 +159,7 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                 <input
                     className="w-full border p-3 rounded-lg mb-3 text-sm"
                     placeholder="نام کاربری"
+                    aria-label="نام کاربری"
                     value={u}
                     onChange={e=>setU(e.target.value)}
                     onKeyDown={handleKeyDown}
@@ -161,16 +168,19 @@ const LoginScreen = ({ onLogin, allUsers }) => {
                     className="w-full border p-3 rounded-lg mb-6 text-sm"
                     type="password"
                     placeholder="رمز عبور"
+                    aria-label="رمز عبور"
                     value={p}
                     onChange={e=>setP(e.target.value)}
                     onKeyDown={handleKeyDown}
                 />
                 <button onClick={() => onLogin(u,p)} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
                 <div className="mt-4 text-xs text-slate-400 bg-slate-50 p-2 rounded text-right">
-                    <p><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
-                    <p>مدیرعامل: <code>memarian</code></p>
-                    <p>مدیر استراتژی: <code>shams</code></p>
-                    <p>مدیر واحد: <code>mousavi</code></p>
+                    <p className="mb-1"><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
+                    {exampleUsers.map(user => (
+                        <p key={user.id}>
+                            {user.role === 'ceo' ? 'مدیرعامل' : user.role === 'strategy_admin' ? 'مدیر استراتژی' : 'مدیر واحد'}: <code>{user.username}</code>
+                        </p>
+                    ))}
                 </div>
             </div>
         </div>
@@ -434,12 +444,12 @@ const AgreementsPanel = ({ user, okrs, setOkrs, allDepartments, onNotify }) => {
 };
 
 const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, allDepartments, allUsers }) => {
-    if (!isOpen || !currentOkr) return null;
-
     const [aiDraftPrompt, setAiDraftPrompt] = useState('');
     const [isAiLoading, setIsAiLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('form'); // form, history
     const [expandedKrIndex, setExpandedKrIndex] = useState(null);
+
+    if (!isOpen || !currentOkr) return null;
 
     const deptName = allDepartments.find(d => d.id === currentOkr.deptId)?.name || 'نامشخص';
     const isLocked = currentOkr.status === 'Approved'; // Lock editing if approved
@@ -453,6 +463,14 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
         updateField('krs', newKrs);
     };
 
+    const handleDeleteKr = (idx) => {
+        if (window.confirm("آیا از حذف این نتیجه کلیدی اطمینان دارید؟")) {
+            const newKrs = [...currentOkr.krs];
+            newKrs.splice(idx, 1);
+            updateField('krs', newKrs);
+        }
+    };
+
     const addDependency = () => {
         const newDep = { id: Date.now(), targetDeptId: allDepartments[0].id, description: '', status: 'Pending', notified: false };
         updateField('dependencies', [...(currentOkr.dependencies || []), newDep]);
@@ -462,9 +480,11 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
         newDeps[idx][field] = val;
         updateField('dependencies', newDeps);
     };
-    const removeDependency = (idx) => {
-        const newDeps = [...(currentOkr.dependencies || [])].filter((_, i) => i !== idx);
-        updateField('dependencies', newDeps);
+    const handleDeleteDependency = (idx) => {
+        if (window.confirm("آیا از حذف این وابستگی اطمینان دارید؟")) {
+            const newDeps = [...(currentOkr.dependencies || [])].filter((_, i) => i !== idx);
+            updateField('dependencies', newDeps);
+        }
     };
 
     const handleAiDraft = async () => {
@@ -522,7 +542,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                     }));
                 }
 
-            } catch(e) { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
+            } catch { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
         }
         setIsAiLoading(false);
     };
@@ -629,7 +649,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                 <button onClick={()=>setActiveTab('form')} className={`text-sm font-bold pb-1 ${activeTab==='form' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>مشخصات هدف</button>
                                 {currentOkr.id && <button onClick={()=>setActiveTab('history')} className={`text-sm font-bold pb-1 ${activeTab==='history' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-400'}`}>تاریخچه</button>}
                             </div>
-                            <button onClick={onClose} className="text-slate-400 hover:text-red-500 text-2xl">&times;</button>
+                            <button onClick={onClose} aria-label="بستن" title="بستن" className="text-slate-400 hover:text-red-500 text-2xl">&times;</button>
                         </div>
                     </div>
 
@@ -692,7 +712,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                             <div className="flex gap-2 items-center mb-2">
                                                 <input disabled={isLocked} className={`flex-1 border rounded p-2 text-sm focus:border-blue-500 outline-none ${isLocked ? 'bg-gray-100 text-gray-500' : ''}`} placeholder="عنوان دستاورد" value={kr.title} onChange={e=>updateKr(idx, 'title', e.target.value)} />
                                                 <button onClick={()=>setExpandedKrIndex(expandedKrIndex === idx ? null : idx)} className="text-blue-500 text-xs underline">{expandedKrIndex === idx ? 'بستن' : 'جزئیات'}</button>
-                                                {!isLocked && <button onClick={()=>{const n=[...currentOkr.krs]; n.splice(idx,1); updateField('krs',n)}} className="text-red-400 hover:text-red-600">&times;</button>}
+                                                {!isLocked && <button onClick={() => handleDeleteKr(idx)} aria-label="حذف نتیجه کلیدی" title="حذف نتیجه کلیدی" className="text-red-400 hover:text-red-600">&times;</button>}
                                             </div>
 
                                             <div className="flex gap-2 items-center mb-2">
@@ -740,7 +760,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                                                     </div>
                                                     <input disabled={isLocked} className={`w-full border rounded p-1 text-xs ${isLocked ? 'bg-gray-100' : ''}`} placeholder="شرح دقیق نیاز از واحد مقصد..." value={dep.description} onChange={e=>updateDependency(idx, 'description', e.target.value)} />
                                                 </div>
-                                                {!isLocked && <button onClick={()=>removeDependency(idx)} className="text-red-400 mt-1">&times;</button>}
+                                                {!isLocked && <button onClick={() => handleDeleteDependency(idx)} aria-label="حذف وابستگی" title="حذف وابستگی" className="text-red-400 mt-1">&times;</button>}
                                             </div>
                                         ))}
                                     </div>
@@ -791,12 +811,17 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                     </p>
                     <div className="space-y-3">
                         {['focus', 'alignment', 'commitment', 'tracking', 'stretching'].map(key => (
-                            <label key={key} className="flex items-center gap-3 p-2 bg-slate-800 rounded transition opacity-80 hover:opacity-100">
+                            <button
+                                key={key}
+                                onClick={() => updateFact(key)}
+                                className="w-full flex items-center gap-3 p-2 bg-slate-800 rounded transition opacity-80 hover:opacity-100 cursor-pointer focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                aria-label={`تغییر وضعیت شاخص ${key}`}
+                            >
                                 <div className={`w-4 h-4 rounded flex items-center justify-center ${currentOkr.facts?.[key] ? 'bg-green-500' : 'bg-red-500'}`}>
                                     {currentOkr.facts?.[key] && <span className="text-white text-xs">✓</span>}
                                 </div>
                                 <span className="capitalize text-sm font-medium text-white">{key}</span>
-                            </label>
+                            </button>
                         ))}
                     </div>
                     <div className="mt-8 pt-6 border-t border-slate-700">
@@ -817,13 +842,25 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
 // --- Main App Component ---
 
 export default function App() {
-    const [allUsers, setAllUsers] = useState(initialUsers);
-    const [allDepartments, setAllDepartments] = useState(initialDepartments);
+    const [allUsers, setAllUsers] = useState(() => {
+        const saved = localStorage.getItem('psp_users');
+        return saved ? JSON.parse(saved) : initialUsers;
+    });
+    const [allDepartments, setAllDepartments] = useState(() => {
+        const saved = localStorage.getItem('psp_depts');
+        return saved ? JSON.parse(saved) : initialDepartments;
+    });
     const [user, setUser] = useState(null);
     const [view, setView] = useState('login');
     const [selectedDeptId, setSelectedDeptId] = useState(null);
-    const [okrs, setOkrs] = useState([]);
-    const [notifications, setNotifications] = useState([]);
+    const [okrs, setOkrs] = useState(() => {
+        const saved = localStorage.getItem('psp_okrs_v6');
+        return saved ? JSON.parse(saved) : [];
+    });
+    const [notifications, setNotifications] = useState(() => {
+        const saved = localStorage.getItem('psp_notifs');
+        return saved ? JSON.parse(saved) : [];
+    });
 
     // UI States
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -836,18 +873,6 @@ export default function App() {
         link.href = "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css";
         link.rel = "stylesheet";
         document.head.appendChild(link);
-
-        const savedOkrs = localStorage.getItem('psp_okrs_v6');
-        if (savedOkrs) setOkrs(JSON.parse(savedOkrs));
-
-        const savedNotifs = localStorage.getItem('psp_notifs');
-        if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
-
-        const savedUsers = localStorage.getItem('psp_users');
-        if (savedUsers) setAllUsers(JSON.parse(savedUsers));
-
-        const savedDepts = localStorage.getItem('psp_depts');
-        if (savedDepts) setAllDepartments(JSON.parse(savedDepts));
 
         return () => { document.head.removeChild(link); }
     }, []);
@@ -1001,7 +1026,7 @@ export default function App() {
                 <div className="flex justify-between items-center mb-6">
                     <div className="text-sm text-slate-400">امروز: {getTimestamp()}</div>
                     <div className="relative">
-                        <button onClick={() => setShowNotifPanel(!showNotifPanel)} className="p-2 bg-white rounded-full shadow-sm hover:shadow text-slate-600 relative">
+                        <button onClick={() => setShowNotifPanel(!showNotifPanel)} className="p-2 bg-white rounded-full shadow-sm hover:shadow text-slate-600 relative" aria-label="اعلان‌ها" title="اعلان‌ها">
                             🔔
                             {myNotifs.filter(n=>!n.read).length > 0 && <span className="absolute top-0 left-0 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full animate-pulse">{myNotifs.filter(n=>!n.read).length}</span>}
                         </button>
