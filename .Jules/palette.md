@@ -1,0 +1,3 @@
+## 2025-02-18 - Accessibility and Safety in OkrModal
+**Learning:** In the OkrModal component, destructive actions (like deleting KRs or dependencies) were exposed via icon-only buttons without confirmation or accessible labels. This created a high risk of accidental data loss and excluded screen reader users. The application of standard confirmation dialogs (`window.confirm`) with Persian text, combined with explicit `aria-label` and `title` attributes, is a critical pattern for this application's "invisible UX" philosophy.
+**Action:** Always pair icon-only destructive actions with both `aria-label` and a confirmation step, ensuring the confirmation text is localized (Persian).
