@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 // --- API Configuration ---
 const apiKey = "AIzaSyBlIjA4xqASzS8rMUQ5omczuiyYxXGe8FU";
@@ -75,7 +75,7 @@ const getAutoCycleId = () => {
         if ([2, 3, 4, 5].includes(pMonth)) return 'c2';
         if ([6, 7, 8, 9].includes(pMonth)) return 'c3';
         return 'c1';
-    } catch (e) {
+    } catch {
         return 'c1';
     }
 };
@@ -134,45 +134,46 @@ const TrendChart = ({ currentProgress }) => {
     );
 };
 
-const LoginScreen = ({ onLogin, allUsers }) => {
+const LoginScreen = ({ onLogin }) => {
     const [u, setU] = useState('');
     const [p, setP] = useState('');
 
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter') {
-            onLogin(u, p);
-        }
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        onLogin(u, p);
     };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900 font-[Vazirmatn]" dir="rtl">
-            <div className="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
+            <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
                 <div className="w-16 h-16 bg-blue-600 rounded-xl mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">P</div>
                 <h1 className="text-xl font-bold text-slate-800 mb-1">پایا سازه پاسارگاد</h1>
                 <p className="text-sm text-slate-500 mb-6">سامانه مدیریت اهداف استراتژیک (OKR)</p>
                 <input
-                    className="w-full border p-3 rounded-lg mb-3 text-sm"
+                    className="w-full border p-3 rounded-lg mb-3 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     placeholder="نام کاربری"
+                    aria-label="نام کاربری"
+                    autoComplete="username"
                     value={u}
                     onChange={e=>setU(e.target.value)}
-                    onKeyDown={handleKeyDown}
                 />
                 <input
-                    className="w-full border p-3 rounded-lg mb-6 text-sm"
+                    className="w-full border p-3 rounded-lg mb-6 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     type="password"
                     placeholder="رمز عبور"
+                    aria-label="رمز عبور"
+                    autoComplete="current-password"
                     value={p}
                     onChange={e=>setP(e.target.value)}
-                    onKeyDown={handleKeyDown}
                 />
-                <button onClick={() => onLogin(u,p)} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
+                <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none">ورود به سامانه</button>
                 <div className="mt-4 text-xs text-slate-400 bg-slate-50 p-2 rounded text-right">
                     <p><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
                     <p>مدیرعامل: <code>memarian</code></p>
                     <p>مدیر استراتژی: <code>shams</code></p>
                     <p>مدیر واحد: <code>mousavi</code></p>
                 </div>
-            </div>
+            </form>
         </div>
     )
 };
@@ -434,18 +435,17 @@ const AgreementsPanel = ({ user, okrs, setOkrs, allDepartments, onNotify }) => {
 };
 
 const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, allDepartments, allUsers }) => {
-    if (!isOpen || !currentOkr) return null;
-
     const [aiDraftPrompt, setAiDraftPrompt] = useState('');
     const [isAiLoading, setIsAiLoading] = useState(false);
     const [activeTab, setActiveTab] = useState('form'); // form, history
     const [expandedKrIndex, setExpandedKrIndex] = useState(null);
 
+    if (!isOpen || !currentOkr) return null;
+
     const deptName = allDepartments.find(d => d.id === currentOkr.deptId)?.name || 'نامشخص';
     const isLocked = currentOkr.status === 'Approved'; // Lock editing if approved
 
     const updateField = (field, val) => setCurrentOkr(prev => ({ ...prev, [field]: val }));
-    const updateFact = (key) => setCurrentOkr(prev => ({ ...prev, facts: { ...prev.facts, [key]: !prev.facts[key] } }));
 
     const updateKr = (idx, field, val) => {
         const newKrs = [...currentOkr.krs];
@@ -522,7 +522,7 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
                     }));
                 }
 
-            } catch(e) { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
+            } catch { alert('خطا در پردازش پاسخ هوش مصنوعی'); }
         }
         setIsAiLoading(false);
     };
@@ -817,13 +817,25 @@ const OkrModal = ({ isOpen, onClose, currentOkr, setCurrentOkr, onSave, user, al
 // --- Main App Component ---
 
 export default function App() {
-    const [allUsers, setAllUsers] = useState(initialUsers);
-    const [allDepartments, setAllDepartments] = useState(initialDepartments);
+    const [allUsers, setAllUsers] = useState(() => {
+        const saved = localStorage.getItem('psp_users');
+        return saved ? JSON.parse(saved) : initialUsers;
+    });
+    const [allDepartments, setAllDepartments] = useState(() => {
+        const saved = localStorage.getItem('psp_depts');
+        return saved ? JSON.parse(saved) : initialDepartments;
+    });
     const [user, setUser] = useState(null);
     const [view, setView] = useState('login');
     const [selectedDeptId, setSelectedDeptId] = useState(null);
-    const [okrs, setOkrs] = useState([]);
-    const [notifications, setNotifications] = useState([]);
+    const [okrs, setOkrs] = useState(() => {
+        const saved = localStorage.getItem('psp_okrs_v6');
+        return saved ? JSON.parse(saved) : [];
+    });
+    const [notifications, setNotifications] = useState(() => {
+        const saved = localStorage.getItem('psp_notifs');
+        return saved ? JSON.parse(saved) : [];
+    });
 
     // UI States
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -836,18 +848,6 @@ export default function App() {
         link.href = "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css";
         link.rel = "stylesheet";
         document.head.appendChild(link);
-
-        const savedOkrs = localStorage.getItem('psp_okrs_v6');
-        if (savedOkrs) setOkrs(JSON.parse(savedOkrs));
-
-        const savedNotifs = localStorage.getItem('psp_notifs');
-        if (savedNotifs) setNotifications(JSON.parse(savedNotifs));
-
-        const savedUsers = localStorage.getItem('psp_users');
-        if (savedUsers) setAllUsers(JSON.parse(savedUsers));
-
-        const savedDepts = localStorage.getItem('psp_depts');
-        if (savedDepts) setAllDepartments(JSON.parse(savedDepts));
 
         return () => { document.head.removeChild(link); }
     }, []);
