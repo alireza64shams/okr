@@ -134,45 +134,46 @@ const TrendChart = ({ currentProgress }) => {
     );
 };
 
-const LoginScreen = ({ onLogin, allUsers }) => {
+const LoginScreen = ({ onLogin }) => {
     const [u, setU] = useState('');
     const [p, setP] = useState('');
 
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter') {
-            onLogin(u, p);
-        }
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        onLogin(u, p);
     };
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-slate-900 font-[Vazirmatn]" dir="rtl">
-            <div className="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
+            <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-2xl w-96 text-center">
                 <div className="w-16 h-16 bg-blue-600 rounded-xl mx-auto mb-4 flex items-center justify-center text-white text-2xl font-bold">P</div>
                 <h1 className="text-xl font-bold text-slate-800 mb-1">پایا سازه پاسارگاد</h1>
                 <p className="text-sm text-slate-500 mb-6">سامانه مدیریت اهداف استراتژیک (OKR)</p>
                 <input
                     className="w-full border p-3 rounded-lg mb-3 text-sm"
                     placeholder="نام کاربری"
+                    aria-label="نام کاربری"
+                    autoComplete="username"
                     value={u}
                     onChange={e=>setU(e.target.value)}
-                    onKeyDown={handleKeyDown}
                 />
                 <input
                     className="w-full border p-3 rounded-lg mb-6 text-sm"
                     type="password"
                     placeholder="رمز عبور"
+                    aria-label="رمز عبور"
+                    autoComplete="current-password"
                     value={p}
                     onChange={e=>setP(e.target.value)}
-                    onKeyDown={handleKeyDown}
                 />
-                <button onClick={() => onLogin(u,p)} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
+                <button type="submit" className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 transition">ورود به سامانه</button>
                 <div className="mt-4 text-xs text-slate-400 bg-slate-50 p-2 rounded text-right">
                     <p><strong>کاربران تست (رمز پیش‌فرض: 123):</strong></p>
                     <p>مدیرعامل: <code>memarian</code></p>
                     <p>مدیر استراتژی: <code>shams</code></p>
                     <p>مدیر واحد: <code>mousavi</code></p>
                 </div>
-            </div>
+            </form>
         </div>
     )
 };
